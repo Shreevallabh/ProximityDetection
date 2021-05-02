@@ -38,7 +38,7 @@ public class FieldOfView : MonoBehaviour
 
     IEnumerator FindTargetsWithDelay(float delay)
     {
-        while(true)
+        while (true)
         {
             yield return new WaitForSeconds(delay);
             FindVisibleTargets();
@@ -50,16 +50,16 @@ public class FieldOfView : MonoBehaviour
         visibleTargets.Clear();
         Collider[] targetsInViewRadius = Physics.OverlapSphere(transform.position, viewRadius, targetMask); // Finding visible targets in whole sphere around the player
 
-        for (int i=0; i < targetsInViewRadius.Length; i++)
+        for (int i = 0; i < targetsInViewRadius.Length; i++)
         {
             Transform target = targetsInViewRadius[i].transform;
             Vector3 dirToTarget = (target.position - transform.position).normalized;
-            Debug.Log(Vector3.Angle(transform.forward, dirToTarget));
-            if(Vector3.Angle(transform.forward, dirToTarget) < viewAngle/2)   // Finding targets in the Line of Sight cone
-             {
+            // Debug.Log(Vector3.Angle(transform.forward, dirToTarget));
+            if (Vector3.Angle(transform.forward, dirToTarget) < viewAngle / 2)   // Finding targets in the Line of Sight cone
+            {
                 float dstToTarget = Vector3.Distance(transform.position, target.position);
 
-                if(!Physics.Raycast(transform.position, dirToTarget, dstToTarget, obstacleMask))
+                if (!Physics.Raycast(transform.position, dirToTarget, dstToTarget, obstacleMask))
                 {
                     visibleTargets.Add(target);
                 }
@@ -73,19 +73,19 @@ public class FieldOfView : MonoBehaviour
         float stepAngleSize = viewAngle / stepCount;
         List<Vector3> viewPoints = new List<Vector3>();
         ViewCastInfo oldViewCast = new ViewCastInfo();
-        for (int i = 0; i<=stepCount; i++)
+        for (int i = 0; i <= stepCount; i++)
         {
             float angle = transform.eulerAngles.y - viewAngle / 2 + stepAngleSize * i;
             //Debug.DrawLine(transform.position, transform.position + DirFromAngle(angle, true) *  viewRadius, Color.red);
             ViewCastInfo newViewCast = ViewCast(angle);
 
-            if( i > 0 )
+            if (i > 0)
             {
                 bool edgeDstThresholdExceeded = Mathf.Abs(oldViewCast.dst - newViewCast.dst) > edgeDstThreshold;
-                if(oldViewCast.hit != newViewCast.hit || (oldViewCast.hit && newViewCast.hit && edgeDstThresholdExceeded))
+                if (oldViewCast.hit != newViewCast.hit || (oldViewCast.hit && newViewCast.hit && edgeDstThresholdExceeded))
                 {
                     EdgeInfo edge = FindEdge(oldViewCast, newViewCast);
-                    if(edge.pointA != Vector3.zero)
+                    if (edge.pointA != Vector3.zero)
                     {
                         viewPoints.Add(edge.pointA);
                     }
@@ -103,12 +103,12 @@ public class FieldOfView : MonoBehaviour
         // First calculating number of vertices and tringles
         int vertexCount = viewPoints.Count + 1;
         Vector3[] vertices = new Vector3[vertexCount];
-        int[] triangles = new int[(vertexCount-2) * 3];
+        int[] triangles = new int[(vertexCount - 2) * 3];
 
         // Adding first vertex as the position of gameObject. But because we want to draw the mesh in gameObject's localspace, we use Vector3.zero rather than transform.position
         vertices[0] = Vector3.zero;
 
-        for(int i=0;i<vertexCount-1; i++)
+        for (int i = 0; i < vertexCount - 1; i++)
         {
             vertices[i + 1] = transform.InverseTransformPoint(viewPoints[i]);
 
@@ -136,7 +136,7 @@ public class FieldOfView : MonoBehaviour
         Vector3 minPoint = Vector3.zero;
         Vector3 maxPoint = Vector3.zero;
 
-        for( int i=0;i< edgeResolveIterations; i++)
+        for (int i = 0; i < edgeResolveIterations; i++)
         {
             float angle = (minAngle + maxAngle) / 2;
             ViewCastInfo newViewCast = ViewCast(angle);
@@ -146,7 +146,8 @@ public class FieldOfView : MonoBehaviour
             {
                 minAngle = angle;
                 minPoint = newViewCast.point;
-            } else
+            }
+            else
             {
                 maxAngle = angle;
                 maxPoint = newViewCast.point;
@@ -159,7 +160,7 @@ public class FieldOfView : MonoBehaviour
     {
         Vector3 dir = DirFromAngle(globalAngle, true);
         RaycastHit hit;
-        if(Physics.Raycast (transform.position, dir, out hit, viewRadius, obstacleMask))
+        if (Physics.Raycast(transform.position, dir, out hit, viewRadius, obstacleMask))
         {
             return new ViewCastInfo(true, hit.point, hit.distance, globalAngle);
         }
@@ -172,7 +173,7 @@ public class FieldOfView : MonoBehaviour
     // Trying to get direction from an angle
     public Vector3 DirFromAngle(float angleInDegrees, bool angleIsGlobal)
     {
-        if(!angleIsGlobal)
+        if (!angleIsGlobal)
         {
             angleInDegrees += transform.eulerAngles.y;
         }
@@ -180,21 +181,22 @@ public class FieldOfView : MonoBehaviour
     }
 
     // Stores information about each ray in view mesh
-  public struct ViewCastInfo
+    public struct ViewCastInfo
     {
         public bool hit;
         public Vector3 point;
         public float dst;
         public float angle;
 
-        public ViewCastInfo(bool _hit, Vector3 _point, float _dst, float _angle) {
+        public ViewCastInfo(bool _hit, Vector3 _point, float _dst, float _angle)
+        {
             hit = _hit;
             point = _point;
             dst = _dst;
             angle = _angle;
         }
     }
- 
+
     public struct EdgeInfo
     {
         public Vector3 pointA;

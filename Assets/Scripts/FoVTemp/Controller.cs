@@ -10,7 +10,7 @@ public class Controller : MonoBehaviour
     Camera viewCamera;
     Vector3 velocity;
 
-     // Start is called before the first frame update
+    // Start is called before the first frame update
     void Start()
     {
         rigidbody = GetComponent<Rigidbody>();
@@ -25,8 +25,8 @@ public class Controller : MonoBehaviour
         velocity = new Vector3(Input.GetAxisRaw("Horizontal"), 0, Input.GetAxisRaw("Vertical")).normalized * moveSpeed;
     }
 
-   void FixedUpdate()
+    void FixedUpdate()
     {
-        rigidbody.MovePosition(rigidbody.position + velocity * Time.fixedDeltaTime);     
+        rigidbody.MovePosition(rigidbody.position + velocity * Time.fixedDeltaTime);
     }
 }
