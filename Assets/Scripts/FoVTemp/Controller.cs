@@ -4,13 +4,13 @@ using UnityEngine;
 
 public class Controller : MonoBehaviour
 {
-    public float moveSpeed = 6;
+    public float moveSpeed = 0;
 
     Rigidbody rigidbody;
     Camera viewCamera;
     Vector3 velocity;
 
-    // Start is called before the first frame update
+     // Start is called before the first frame update
     void Start()
     {
         rigidbody = GetComponent<Rigidbody>();
