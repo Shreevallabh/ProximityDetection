@@ -11,6 +11,10 @@ public class FieldOfView : MonoBehaviour
     public LayerMask targetMask;
     public LayerMask obstacleMask;
 
+    public Material matVisualizationGray;
+    public Material matVisualizationRed;
+    public MeshRenderer visualizationFOVMeshRenderer;
+
     // Needs to be public so the FieldOfViewEditor script file can access it
     [HideInInspector]
     public List<Transform> visibleTargets = new List<Transform>();
@@ -34,6 +38,15 @@ public class FieldOfView : MonoBehaviour
     void LateUpdate()
     {
         DrawFieldOfView();
+
+        if (visibleTargets.Count > 0 && visualizationFOVMeshRenderer.material != matVisualizationRed)
+        {
+            visualizationFOVMeshRenderer.material = matVisualizationRed;
+        }
+        if (visibleTargets.Count == 0 && visualizationFOVMeshRenderer.material != matVisualizationGray)
+        {
+            visualizationFOVMeshRenderer.material = matVisualizationGray;
+        }
     }
 
     IEnumerator FindTargetsWithDelay(float delay)
@@ -49,6 +62,30 @@ public class FieldOfView : MonoBehaviour
     {
         visibleTargets.Clear();
         Collider[] targetsInViewRadius = Physics.OverlapSphere(transform.position, viewRadius, targetMask); // Finding visible targets in whole sphere around the player
+                                                                                                            // Debug.Log(targetsInViewRadius.Length);
+                                                                                                            // Finding nearest threat proximity
+        List<float> distToAllThreats = new List<float>();
+        List<GameObject> targetsInViewRadiusGameObjects = new List<GameObject>();
+        foreach (Collider threatCollider in targetsInViewRadius)
+        {
+            targetsInViewRadiusGameObjects.Add(threatCollider.gameObject);
+        }
+        // Debug.Log()
+        foreach (GameObject threat in targetsInViewRadiusGameObjects)
+        {
+            distToAllThreats.Add(Vector3.Distance(threat.transform.position, transform.position));
+        }
+        if (targetsInViewRadiusGameObjects.Count > 0)
+        {
+            distToAllThreats.Sort();
+            DataRepository.proximityNearestThreat = 100 - distToAllThreats[0] * 2;
+        }
+        else
+        {
+            DataRepository.proximityNearestThreat = 0f;
+        }
+
+        Debug.Log("dst threat" + DataRepository.proximityNearestThreat);
 
         for (int i = 0; i < targetsInViewRadius.Length; i++)
         {
