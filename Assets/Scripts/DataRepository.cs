@@ -10,8 +10,11 @@ public static class DataRepository
     // 1 = Day mode, 2 = Night mode
     public static int gameMode = 1;
 
+    // Display path to the destination or not. 0 = No. 1 = Yes
+    public static int displayPath = 0;
+
     public static float playerHealth = 100.0f;
-    public static float fuel = 300.0f;
+    public static float fuel = 60.0f;
     public static float taskStatus = 0.0f;
     public static float proximityNearestThreat = 0.0f;
     public static float proximityNearestSafeZone = 100.0f;  // Dummy value at start, setting actual value each frame in controller

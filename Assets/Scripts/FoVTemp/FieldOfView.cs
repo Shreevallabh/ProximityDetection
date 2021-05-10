@@ -85,7 +85,7 @@ public class FieldOfView : MonoBehaviour
             DataRepository.proximityNearestThreat = 0f;
         }
 
-        Debug.Log("dst threat" + DataRepository.proximityNearestThreat);
+        // Debug.Log("dst threat" + DataRepository.proximityNearestThreat);
 
         for (int i = 0; i < targetsInViewRadius.Length; i++)
         {
